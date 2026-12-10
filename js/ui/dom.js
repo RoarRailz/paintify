@@ -1,5 +1,5 @@
 import { toolIcons } from "./icons.js";
-import { tools } from "./strings.js";
+import { getLang, t, toolList } from "./strings.js";
 
 export function renderUi(state, els) {
   if (document.activeElement !== els.boardName) els.boardName.value = state.board.name;
@@ -41,12 +41,12 @@ function renderLayers(state, root) {
     .map((layer) => {
       const active = layer.id === state.board.activeLayerId ? " active" : "";
       return `<div class="layer${active}" data-id="${esc(layer.id)}">
-        <input class="layer-name" data-field="name" value="${esc(layer.name)}" aria-label="Nazwa warstwy">
-        <button type="button" data-act="eye" aria-label="Widoczność" aria-pressed="${layer.visible}">${layer.visible ? "◉" : "○"}</button>
-        <button type="button" data-act="lock" aria-label="Blokada" aria-pressed="${layer.locked}">${layer.locked ? "🔒" : "🔓"}</button>
-        <button type="button" data-act="up" aria-label="Wyżej">↑</button>
-        <button type="button" data-act="down" aria-label="Niżej">↓</button>
-        <button type="button" data-act="delete" aria-label="Usuń warstwę">✕</button>
+        <input class="layer-name" data-field="name" value="${esc(layer.name)}" aria-label="${esc(t("layerName"))}">
+        <button type="button" data-act="eye" aria-label="${esc(t("visibility"))}" aria-pressed="${layer.visible}">${layer.visible ? "◉" : "○"}</button>
+        <button type="button" data-act="lock" aria-label="${esc(t("lock"))}" aria-pressed="${layer.locked}">${layer.locked ? "🔒" : "🔓"}</button>
+        <button type="button" data-act="up" aria-label="${esc(t("up"))}">↑</button>
+        <button type="button" data-act="down" aria-label="${esc(t("down"))}">↓</button>
+        <button type="button" data-act="delete" aria-label="${esc(t("deleteLayer"))}">✕</button>
       </div>`;
     })
     .join("");
@@ -54,7 +54,7 @@ function renderLayers(state, root) {
   const opacity = Math.round((active?.opacity ?? 1) * 100);
   root.insertAdjacentHTML(
     "beforeend",
-    `<label class="opacity">Krycie aktywnej warstwy <input data-field="opacity" type="range" min="0" max="100" value="${opacity}"></label>`,
+    `<label class="opacity">${esc(t("layerOpacity"))} <input data-field="opacity" type="range" min="0" max="100" value="${opacity}"></label>`,
   );
 }
 
@@ -66,35 +66,35 @@ function renderProps(state, root) {
   const image = selected.length === 1 && selected[0].type === "image" ? selected[0] : null;
   const fill = style.fill || "#ffffff";
   root.innerHTML = `
-    <p class="hint">${selected.length ? "Zaznaczenie" : "Nic nie jest zaznaczone. Kolory poniżej dotyczą następnego obiektu."}</p>
-    <label>Obrys <input type="color" data-style="stroke" value="${esc(style.stroke || "#1f2933")}"></label>
-    <label>Wypełnienie <input type="color" data-style="fill" value="${esc(fill)}" ${style.fill ? "" : "disabled"}></label>
-    <label class="check"><input type="checkbox" data-style="nofill" ${style.fill ? "" : "checked"}> Bez wypełnienia</label>
-    <label>Grubość <input type="number" data-style="strokeWidth" min="1" max="24" value="${style.strokeWidth || 2}"></label>
-    <label>Krycie <input type="range" data-style="opacity" min="0" max="100" value="${Math.round((styleSource.opacity ?? 1) * 100)}"></label>
+    <p class="hint">${selected.length ? esc(t("selection")) : esc(t("emptyProps"))}</p>
+    <label>${esc(t("stroke"))} <input type="color" data-style="stroke" value="${esc(style.stroke || "#1f2933")}"></label>
+    <label>${esc(t("fill"))} <input type="color" data-style="fill" value="${esc(fill)}" ${style.fill ? "" : "disabled"}></label>
+    <label class="check"><input type="checkbox" data-style="nofill" ${style.fill ? "" : "checked"}> ${esc(t("noFill"))}</label>
+    <label>${esc(t("strokeWidth"))} <input type="number" data-style="strokeWidth" min="1" max="24" value="${style.strokeWidth || 2}"></label>
+    <label>${esc(t("opacity"))} <input type="range" data-style="opacity" min="0" max="100" value="${Math.round((styleSource.opacity ?? 1) * 100)}"></label>
     ${
       arrows
-        ? `<label>Przebieg <select data-style="route">
-            <option value="orthogonal" ${selected[0].route === "orthogonal" ? "selected" : ""}>Łamana</option>
-            <option value="straight" ${selected[0].route === "straight" ? "selected" : ""}>Prosta</option>
+        ? `<label>${esc(t("route"))} <select data-style="route">
+            <option value="orthogonal" ${selected[0].route === "orthogonal" ? "selected" : ""}>${esc(t("orthogonal"))}</option>
+            <option value="straight" ${selected[0].route === "straight" ? "selected" : ""}>${esc(t("straight"))}</option>
           </select></label>
-          <label>Grot <select data-style="head">
-            ${["end", "start", "both", "none"].map((head) => `<option value="${head}" ${selected[0].head === head ? "selected" : ""}>${headLabel(head)}</option>`).join("")}
+          <label>${esc(t("head"))} <select data-style="head">
+            ${["end", "start", "both", "none"].map((head) => `<option value="${head}" ${selected[0].head === head ? "selected" : ""}>${esc(headLabel(head))}</option>`).join("")}
           </select></label>
-          <label>Podpis <input data-style="label" value="${esc(selected[0].label || "")}"></label>`
+          <label>${esc(t("label"))} <input data-style="label" value="${esc(selected[0].label || "")}"></label>`
         : ""
     }
     ${
       selected.length
         ? `<div class="row">
-            <button type="button" data-act="up">Wyżej</button>
-            <button type="button" data-act="down">Niżej</button>
-            <button type="button" data-act="front">Na wierzch</button>
-            <button type="button" data-act="back">Na spód</button>
+            <button type="button" data-act="up">${esc(t("forward"))}</button>
+            <button type="button" data-act="down">${esc(t("backward"))}</button>
+            <button type="button" data-act="front">${esc(t("front"))}</button>
+            <button type="button" data-act="back">${esc(t("back"))}</button>
           </div>`
         : ""
     }
-    ${image ? `<button type="button" data-act="crop">${state.cropping ? "Rysuj przycięcie" : "Przytnij"}</button>` : ""}
+    ${image ? `<button type="button" data-act="crop">${esc(state.cropping ? t("drawCrop") : t("crop"))}</button>` : ""}
   `;
 }
 
@@ -108,12 +108,22 @@ function selectedObjects(state) {
 }
 
 function headLabel(head) {
-  return { end: "Koniec", start: "Początek", both: "Oba", none: "Brak" }[head];
+  return { end: t("headEnd"), start: t("headStart"), both: t("headBoth"), none: t("headNone") }[head];
+}
+
+export function applyChrome() {
+  document.documentElement.lang = getLang();
+  for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
+  for (const el of document.querySelectorAll("[data-i18n-label]")) {
+    el.setAttribute("aria-label", t(el.dataset.i18nLabel));
+  }
+  const picker = document.querySelector("#lang");
+  if (picker && document.activeElement !== picker) picker.value = getLang();
 }
 
 export function toolButtons(toolbar) {
   toolbar.replaceChildren();
-  for (const tool of tools) {
+  for (const tool of toolList()) {
     const button = document.createElement("button");
     button.type = "button";
     button.dataset.tool = tool.id;

@@ -52,6 +52,7 @@ button[aria-pressed="true"] {
 .name { min-width: 140px; }
 .spacer { flex: 1; }
 #save-state { color: #6d645a; min-width: 8em; }
+#lang { width: auto; }
 
 .banner {
   grid-area: banner;

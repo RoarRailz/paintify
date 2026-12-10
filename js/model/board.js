@@ -39,21 +39,23 @@ export function createLayer(name = "Warstwa 1") {
   };
 }
 
-export function nextBoardName(existingNames) {
+export function nextBoardName(existingNames, base = "Tablica") {
   const taken = new Set(existingNames);
-  if (!taken.has("Tablica")) return "Tablica";
+  if (!taken.has(base)) return base;
   let n = 2;
-  while (taken.has(`Tablica ${n}`)) n += 1;
-  return `Tablica ${n}`;
+  while (taken.has(`${base} ${n}`)) n += 1;
+  return `${base} ${n}`;
 }
 
-export function createBoard(existingNames = []) {
-  const layer = createLayer("Warstwa 1");
+export function createBoard(existingNames = [], labels = {}) {
+  const boardName = labels.board || "Tablica";
+  const layerName = labels.layer || "Warstwa";
+  const layer = createLayer(`${layerName} 1`);
   const now = new Date().toISOString();
   return {
     id: createId(),
     schemaVersion: 1,
-    name: nextBoardName(existingNames),
+    name: nextBoardName(existingNames, boardName),
     revision: 0,
     createdAt: now,
     updatedAt: now,
@@ -374,10 +376,10 @@ export function duplicateObjects(board, ids, dx = 16, dy = 16) {
   return { board: refreshAttachments(next), ids: copies };
 }
 
-export function addLayer(board) {
+export function addLayer(board, layerWord = "Warstwa") {
   const next = clone(board);
   const n = next.layers.length + 1;
-  const layer = createLayer(`Warstwa ${n}`);
+  const layer = createLayer(`${layerWord} ${n}`);
   next.layers.push(layer);
   next.activeLayerId = layer.id;
   return next;

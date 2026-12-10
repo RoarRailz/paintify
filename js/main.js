@@ -30,8 +30,11 @@ import { drawBoard, measureTextHeight, renderPngCanvas } from "./render/draw.js"
 import { createStore, openDatabase } from "./storage/db.js";
 import { createAutosave } from "./storage/autosave.js";
 import { bindCanvas } from "./input/tools.js";
-import { renderUi, toolButtons } from "./ui/dom.js";
-import { msg, tools } from "./ui/strings.js";
+import { applyChrome, renderUi, toolButtons } from "./ui/dom.js";
+import { boardNames, loadLang, msg, setLang, toolList } from "./ui/strings.js";
+
+loadLang();
+applyChrome();
 
 const els = {
   boardName: document.querySelector("#board-name"),
@@ -45,6 +48,7 @@ const els = {
   redo: document.querySelector("#redo"),
   zoom: document.querySelector("#zoom-label"),
   saveState: document.querySelector("#save-state"),
+  lang: document.querySelector("#lang"),
   banner: document.querySelector("#banner"),
   bannerText: document.querySelector("#banner-text"),
   bannerAction: document.querySelector("#banner-action"),
@@ -57,7 +61,7 @@ const els = {
 };
 
 const state = {
-  board: createBoard(),
+  board: createBoard([], boardNames()),
   boardList: [],
   selection: [],
   tool: "select",
@@ -82,9 +86,11 @@ const autosave = createAutosave({
   save: persist,
   onStatus: (status) => {
     if (state.memoryOnly) {
+      state.saveStatus = "";
       els.saveState.textContent = "";
       return;
     }
+    state.saveStatus = status;
     els.saveState.textContent = msg[status] || "";
   },
   onError: (error) => {
@@ -141,7 +147,7 @@ document.querySelector("#new-board").addEventListener("click", () => newBoard())
 document.querySelector("#dup-board").addEventListener("click", () => duplicateBoard());
 document.querySelector("#del-board").addEventListener("click", () => deleteCurrent());
 document.querySelector("#add-layer").addEventListener("click", () => {
-  finish(clone(state.board), addLayer(state.board));
+  finish(clone(state.board), addLayer(state.board, boardNames().layer));
 });
 document.querySelector("#export-png").addEventListener("click", exportPng);
 document.querySelector("#export-file").addEventListener("click", exportFile);
@@ -315,7 +321,7 @@ async function boot() {
     } else {
       if (loaded) flash("corrupt");
       const names = (await store.listBoards()).map((item) => item.name);
-      state.board = createBoard(names);
+      state.board = createBoard(names, boardNames());
       await persist();
     }
     await refreshList();
@@ -461,7 +467,7 @@ async function openBoard(id, { save = true } = {}) {
 async function newBoard() {
   if (!state.conflict) await autosave.flush();
   const names = state.boardList.map((item) => item.name);
-  state.board = createBoard(names);
+  state.board = createBoard(names, boardNames());
   state.lastSavedRevision = 0;
   state.history = createHistory();
   state.selection = [];
@@ -476,7 +482,7 @@ async function duplicateBoard() {
   if (!state.conflict) await autosave.flush();
   const copy = clone(state.board);
   copy.id = createId();
-  copy.name = uniqueName(`${state.board.name} kopia`);
+  copy.name = uniqueName(`${state.board.name} ${boardNames().copy}`);
   copy.revision = 0;
   const idMap = new Map();
   for (const id of new Set(collectImageIds(copy))) {
@@ -514,7 +520,7 @@ async function deleteCurrent() {
   state.history = createHistory();
   state.selection = [];
   if (!rest.length) {
-    state.board = createBoard();
+    state.board = createBoard([], boardNames());
     state.lastSavedRevision = 0;
     await persist();
   } else {
@@ -864,7 +870,7 @@ function onKeyDown(event) {
   }
   if (event.metaKey || event.ctrlKey || event.altKey) return;
   if (state.editing) return;
-  const tool = tools.find((item) => item.key === key);
+  const tool = toolList().find((item) => item.key === key);
   if (tool) setTool(tool.id);
 }
 
@@ -901,6 +907,7 @@ async function loadNewer() {
 }
 
 function showBanner(kind) {
+  els.banner.dataset.kind = kind || "";
   if (kind === "conflict") {
     els.banner.hidden = false;
     els.bannerText.textContent = msg.conflict;
@@ -935,8 +942,18 @@ function download(filename, blob) {
 }
 
 function safeName(name) {
-  return String(name || "Tablica").replace(/[\\/:*?"<>|]+/g, "-").trim() || "Tablica";
+  const fallback = boardNames().board;
+  return String(name || fallback).replace(/[\\/:*?"<>|]+/g, "-").trim() || fallback;
 }
+
+els.lang.addEventListener("change", () => {
+  setLang(els.lang.value);
+  applyChrome();
+  toolButtons(els.tools);
+  if (state.saveStatus) els.saveState.textContent = msg[state.saveStatus] || "";
+  if (!els.banner.hidden) showBanner(els.banner.dataset.kind);
+  render();
+});
 
 function blobToBase64(blob) {
   return new Promise((resolve, reject) => {

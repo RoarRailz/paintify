@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,48 +9,52 @@
   <body>
     <header class="top">
       <strong class="logo">Schemat</strong>
-      <input id="board-name" class="name" aria-label="Nazwa tablicy" maxlength="80">
-      <select id="board-list" aria-label="Lista tablic"></select>
-      <button id="new-board" type="button">Nowa</button>
-      <button id="dup-board" type="button">Duplikuj</button>
-      <button id="del-board" type="button">Usuń</button>
+      <input id="board-name" class="name" data-i18n-label="boardName" aria-label="Board name" maxlength="80">
+      <select id="board-list" data-i18n-label="boardList" aria-label="Boards"></select>
+      <button id="new-board" type="button" data-i18n="newBoard">New</button>
+      <button id="dup-board" type="button" data-i18n="duplicate">Duplicate</button>
+      <button id="del-board" type="button" data-i18n="delete">Delete</button>
       <span class="spacer"></span>
-      <button id="undo" type="button">Cofnij</button>
-      <button id="redo" type="button">Ponów</button>
+      <button id="undo" type="button" data-i18n="undo">Undo</button>
+      <button id="redo" type="button" data-i18n="redo">Redo</button>
       <span id="zoom-label">100%</span>
-      <button id="zoom-out" type="button" aria-label="Pomniejsz">−</button>
-      <button id="zoom-in" type="button" aria-label="Powiększ">+</button>
+      <button id="zoom-out" type="button" data-i18n-label="zoomOut" aria-label="Zoom out">−</button>
+      <button id="zoom-in" type="button" data-i18n-label="zoomIn" aria-label="Zoom in">+</button>
       <button id="zoom-reset" type="button">100%</button>
-      <button id="export-png" type="button">Pobierz obraz</button>
-      <button id="export-file" type="button">Pobierz plik</button>
-      <button id="import-file" type="button">Wczytaj plik</button>
-      <button id="import-image" type="button">Wczytaj obraz</button>
+      <button id="export-png" type="button" data-i18n="exportPng">Download image</button>
+      <button id="export-file" type="button" data-i18n="exportFile">Download file</button>
+      <button id="import-file" type="button" data-i18n="importFile">Open file</button>
+      <button id="import-image" type="button" data-i18n="importImage">Open image</button>
+      <select id="lang" data-i18n-label="language" aria-label="Language">
+        <option value="en">English</option>
+        <option value="pl">Polski</option>
+      </select>
       <span id="save-state"></span>
     </header>
     <div id="banner" class="banner" hidden>
       <span id="banner-text"></span>
-      <button id="banner-action" type="button" hidden>Wczytaj</button>
+      <button id="banner-action" type="button" data-i18n="loadNewer" hidden>Load</button>
     </div>
     <div id="toast" class="toast" hidden></div>
     <div id="tools" class="toolbar"></div>
     <main class="stage">
       <canvas id="canvas"></canvas>
-      <textarea id="text-editor" hidden aria-label="Treść napisu"></textarea>
+      <textarea id="text-editor" hidden data-i18n-label="textContent" aria-label="Text"></textarea>
     </main>
     <aside class="side">
       <section>
-        <h2>Właściwości</h2>
+        <h2 data-i18n="props">Properties</h2>
         <div id="props"></div>
       </section>
       <section>
-        <h2>Warstwy</h2>
+        <h2 data-i18n="layers">Layers</h2>
         <div id="layers"></div>
-        <button id="add-layer" type="button">Dodaj warstwę</button>
+        <button id="add-layer" type="button" data-i18n="addLayer">Add layer</button>
       </section>
       <section class="view-options">
-        <h2>Widok</h2>
-        <label class="check"><input id="grid-visible" type="checkbox" checked> Siatka</label>
-        <label class="check"><input id="grid-snap" type="checkbox" checked> Przyciąganie</label>
+        <h2 data-i18n="view">View</h2>
+        <label class="check"><input id="grid-visible" type="checkbox" checked> <span data-i18n="grid">Grid</span></label>
+        <label class="check"><input id="grid-snap" type="checkbox" checked> <span data-i18n="snap">Snap</span></label>
       </section>
     </aside>
     <input id="file-board" type="file" accept="application/json,.json" hidden>

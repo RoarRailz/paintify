@@ -1,27 +1,21 @@
 # Schemat
 
-Tablica do schematów programistycznych w przeglądarce: bloki, strzałki, warstwy i wklejone zrzuty ekranu. Rysunki zostają w tej przeglądarce. Na GitHuba trafia tylko kod strony.
+A browser board for software diagrams: blocks, arrows, layers, and pasted screenshots. Drawings stay in that browser. Only the site code belongs on GitHub.
 
-## Uruchomienie lokalne
+## Run locally
 
-W katalogu projektu:
+From the project directory:
 
 ```bash
 python3 -m http.server 4173
 ```
 
-Potem otwórz `http://localhost:4173`.
+Then open `http://localhost:4173`.
 
-Testy modelu (bez przeglądarki):
+Model tests (no browser):
 
 ```bash
 node --test tests/model.test.mjs
 ```
 
-## GitHub Pages
-
-1. Wrzuć to repozytorium jako publiczne.
-2. Settings → Pages → Deploy from branch `main`, katalog `/` (root).
-3. Nie dodawaj akcji budującej. Strona jest gotowymi plikami.
-
-Tablice nie są w repozytorium. Zapis jest w przeglądarce. Plik `.schemat.json` (Pobierz plik) jest kopią, którą można przenieść na inny komputer.
+Boards are not in the repository. They are saved in the browser. The `.schemat.json` file from **Pobierz plik** is the copy you can move to another computer.

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Schemat</title>
+    <link rel="stylesheet" href="css/app.css">
+  </head>
+  <body>
+    <header class="top">
+      <strong class="logo">Schemat</strong>
+      <input id="board-name" class="name" aria-label="Nazwa tablicy" maxlength="80">
+      <select id="board-list" aria-label="Lista tablic"></select>
+      <button id="new-board" type="button">Nowa</button>
+      <button id="dup-board" type="button">Duplikuj</button>
+      <button id="del-board" type="button">Usuń</button>
+      <span class="spacer"></span>
+      <button id="undo" type="button">Cofnij</button>
+      <button id="redo" type="button">Ponów</button>
+      <span id="zoom-label">100%</span>
+      <button id="zoom-out" type="button" aria-label="Pomniejsz">−</button>
+      <button id="zoom-in" type="button" aria-label="Powiększ">+</button>
+      <button id="zoom-reset" type="button">100%</button>
+      <button id="export-png" type="button">Pobierz obraz</button>
+      <button id="export-file" type="button">Pobierz plik</button>
+      <button id="import-file" type="button">Wczytaj plik</button>
+      <button id="import-image" type="button">Wczytaj obraz</button>
+      <span id="save-state"></span>
+    </header>
+    <div id="banner" class="banner" hidden>
+      <span id="banner-text"></span>
+      <button id="banner-action" type="button" hidden>Wczytaj</button>
+    </div>
+    <div id="toast" class="toast" hidden></div>
+    <div id="tools" class="toolbar"></div>
+    <main class="stage">
+      <canvas id="canvas"></canvas>
+      <textarea id="text-editor" hidden aria-label="Treść napisu"></textarea>
+    </main>
+    <aside class="side">
+      <section>
+        <h2>Właściwości</h2>
+        <div id="props"></div>
+      </section>
+      <section>
+        <h2>Warstwy</h2>
+        <div id="layers"></div>
+        <button id="add-layer" type="button">Dodaj warstwę</button>
+      </section>
+      <section class="view-options">
+        <h2>Widok</h2>
+        <label class="check"><input id="grid-visible" type="checkbox" checked> Siatka</label>
+        <label class="check"><input id="grid-snap" type="checkbox" checked> Przyciąganie</label>
+      </section>
+    </aside>
+    <input id="file-board" type="file" accept="application/json,.json" hidden>
+    <input id="file-image" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>
